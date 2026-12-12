@@ -6,9 +6,17 @@ Official website for **Strange Harvest**, the 2025 horror mockumentary feature.
 
 [Where to watch](https://strangeharvestmovie.com/#watch) · [Español](https://strangeharvestmovie.com/es) · [Press kit](https://strangeharvestmovie.com/press.html) · [Behind the scenes](https://strangeharvestmovie.com/bts.html) · [Trailer transcript](https://strangeharvestmovie.com/transcript.html)
 
-This repo holds the production web experience for the film: trailer and watch surfaces, press material, cast and crew sections, merch routing, a Spanish edition, structured metadata, sitemaps, consent UI, geolocation-aware availability, and the image system behind the public-facing release.
+## Where can I watch it?
 
-The site is part official film destination, part evidence table, part cursed media shelf. It needs to feel polished enough for press and distribution partners while still preserving the unsettling texture of the movie.
+I was a producer and the 1st AD on *Strange Harvest*. I also built the site. After release, the answer to the question above depended on where the person asking it lived.
+
+Take two viewers reading the [Spanish edition](https://strangeharvestmovie.com/es#watch). One is in Canada and the other is in the US. They should get the same language and different viewing links.
+
+- [The server](src/services/geoServer.ts) reads the country from the hosting platform when it can. That lets the page arrive with the right links already in place.
+- [The country filters](src/services/geolocation.ts) keep the Canadian Paramount+ link out of the US list and the US Hulu link out of the Canadian one.
+- [The Watch section](src/components/Watch.tsx) still works when the country is unknown. It shows international options and a note about availability while the browser tries to identify the region.
+
+For a screening write-up, the [press kit](https://strangeharvestmovie.com/press.html) and [trailer transcript](https://strangeharvestmovie.com/transcript.html) are available in their own right. You don’t have to start the trailer to find either one.
 
 ## 🎞️ What This Site Does
 
