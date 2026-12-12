@@ -4,6 +4,8 @@
 
 Official website for **Strange Harvest**, the 2025 horror mockumentary feature.
 
+[Where to watch](https://strangeharvestmovie.com/#watch) · [Español](https://strangeharvestmovie.com/es) · [Press kit](https://strangeharvestmovie.com/press.html) · [Behind the scenes](https://strangeharvestmovie.com/bts.html) · [Trailer transcript](https://strangeharvestmovie.com/transcript.html)
+
 This repo holds the production web experience for the film: trailer and watch surfaces, press material, cast and crew sections, merch routing, a Spanish edition, structured metadata, sitemaps, consent UI, geolocation-aware availability, and the image system behind the public-facing release.
 
 The site is part official film destination, part evidence table, part cursed media shelf. It needs to feel polished enough for press and distribution partners while still preserving the unsettling texture of the movie.
@@ -33,8 +35,10 @@ Production site. Treat changes as public-facing unless they are clearly internal
 
 ## ⚙️ Local Development
 
+Use Node.js 22.12 or later in the 22.x line.
+
 ```shell
-npm install
+npm ci
 npm run dev
 ```
 
@@ -94,7 +98,7 @@ The site should feel like an official film destination, not a generic template. 
 
 ## ✅ Review Checklist
 
-- Build passes with `npm run build`. CI runs the same build on every pull request and every push to `main`.
+- Match [CI](.github/workflows/ci.yml) before shipping. Run `npm run check:css`, `npm run check:deploy`, `npm run lint`, `npm run check:images` and `npm run build` in order.
 - Changed pages have been viewed locally, in both languages if the copy changed.
 - Watch, merch, press, and regional-availability changes include a source or reason.
 - Metadata changes include title, description, OG/Twitter, sitemap, and canonical implications where relevant.
