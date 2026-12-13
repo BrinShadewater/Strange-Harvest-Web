@@ -23,10 +23,10 @@ For a screening write-up, the [press kit](https://strangeharvestmovie.com/press.
 - Presents the official film identity, synopsis, trailers, cast, crew, and watch paths.
 - Maintains press, review, behind-the-scenes, and platform assets.
 - Serves English and Spanish public pages from two route groups, `(en)` and `(es)`.
-- Resolves the visitor's region **before the first byte** by reading edge headers during server rendering, so the Watch section — the conversion surface — never shows a spinner where a link should be. A client-side fallback with hard timeouts covers hosts with no edge header.
+- Uses the country in the request headers to choose viewing links during server rendering. If the country is unknown, the page shows international options while the browser checks the region.
 - Loads merch from the Shopify Storefront API, deferred until the visitor nears the merch section, with card images resized by the CDN rather than served at full size.
 - Handles cookie consent, Vercel Analytics, and Speed Insights.
-- Generates `sitemap.xml` and `video-sitemap.xml` on every build and commits them; robots comes from `src/app/robots.ts`.
+- Regenerates `sitemap.xml` and `video-sitemap.xml` during the build. The robots rules live in `src/app/robots.ts`.
 - Keeps a large library of optimized posters, stills, icons, and social/watch assets, with responsive variants for the BTS gallery.
 
 ## 🧰 Stack
@@ -39,7 +39,7 @@ For a screening write-up, the [press kit](https://strangeharvestmovie.com/press.
 
 ## 🚦 Repository Status
 
-Production site. Treat changes as public-facing unless they are clearly internal docs. An earlier version of this README listed a `sitemap.ts` route, a `middleware.ts`, and Netlify functions — all replaced. Sitemaps are static files generated at build time, the request hook lives in `src/proxy.ts`, and the only deployment target is Vercel.
+Vercel serves the production site. [The request hook](src/proxy.ts) runs on the English and Spanish homepages. The press kit, gallery and transcript are standalone HTML pages.
 
 ## ⚙️ Local Development
 
@@ -62,14 +62,14 @@ Start a built app:
 npm run start
 ```
 
-Use the npm scripts, not `next build` directly. `prebuild` syncs the CSS and regenerates the sitemaps; skipping it ships stale ones.
+Use `npm run build` so `prebuild` syncs the CSS and regenerates both sitemaps before Next.js starts.
 
 ## 🗺️ Project Map
 
 ```text
 src/app/(en)/        English layout and home page
 src/app/(es)/es/     Spanish home page and layout
-src/app/api/geo/     Edge route returning the visitor's country from platform headers
+src/app/api/geo/     Route handler for country lookup from platform headers
 src/app/robots.ts    Robots rules
 src/proxy.ts         Request hook — assigns the A/B theme cookie on / and /es
 src/components/      Film-site sections and shared UI; sitecopy.ts holds the copy
@@ -83,8 +83,8 @@ public/images/       Posters, stills, press, review, watch, and social assets
 
 - `src/components/sitecopy.ts` keeps major site copy centralized.
 - `src/components/Watch.tsx` and `src/components/Merch.tsx` are the conversion paths.
-- `src/services/geoServer.ts`, `src/app/api/geo/route.ts`, and `src/services/geolocation.ts` are the three layers of region detection, in the order they are tried.
-- `scripts/generate-sitemaps.mjs` writes `public/sitemap.xml` and `public/video-sitemap.xml`; `public/image-sitemap.xml` is hand-maintained. Run `npm run sitemaps` and commit the result when page structure changes.
+- When the server has no country, [Watch](src/components/Watch.tsx) calls [detectRegion](src/services/geolocation.ts). It checks the browser cache, then [`/api/geo`](src/app/api/geo/route.ts), then an IP geolocation service. If none returns a country, international options stay on screen.
+- After a page structure change, run `npm run sitemaps` and commit any changes to the [generated sitemaps](scripts/generate-sitemaps.mjs). Update `public/image-sitemap.xml` by hand.
 - `src/app/robots.ts` affects search visibility.
 - `next.config.ts` carries the Content Security Policy and security headers.
 - `public/press.html`, `public/privacy.html`, `public/bts.html`, and `public/transcript.html` are standalone static pages.
@@ -96,7 +96,7 @@ public/images/       Posters, stills, press, review, watch, and social assets
 - `PRODUCT.md` and `DESIGN.md`
 - `DEPLOYMENT-CHECKLIST.md`
 - `ANALYTICS-SETUP.md`
-- `GEOLOCATION-IMPLEMENTATION.md` and `GEOLOCATION-QUICK-REFERENCE.md` (historical: they describe the Netlify-era implementation; the current geo path is `src/services/geoServer.ts` reading the Vercel header, with `src/app/api/geo/route.ts` as the client fallback)
+- `GEOLOCATION-IMPLEMENTATION.md` and `GEOLOCATION-QUICK-REFERENCE.md` describe the earlier Netlify setup. See the Watch section above for current behaviour.
 - `COOKIE-CONSENT-COMPLETE.md`, `COOKIE-CONSENT-IMPLEMENTATION.md`, `COOKIE-CONSENT-UI-REFERENCE.md`
 - `SITE-AUDIT.md` and the dated `ACTION-PLAN-*.md` files — the SEO audits and what was done about them
 
