@@ -1,3 +1,5 @@
+import type { Sitecopy } from "../components/sitecopy";
+
 /**
  * Geolocation Service
  * Detects visitor country for region-specific content
@@ -9,14 +11,6 @@ export interface GeoLocation {
   country: string;
   region: Region;
   detected: boolean;
-}
-
-export interface WatchPlatform {
-  name: string;
-  href: string;
-  icon: string;
-  iconWidth?: number;
-  iconHeight?: number;
 }
 
 const CACHE_KEY = 'sh_geo_region';
@@ -226,96 +220,13 @@ function getCachedRegion(): GeoLocation | null {
   return null;
 }
 
-/**
- * Get platforms for a specific region
- */
-export function getPlatformsForRegion(region: Region): {
-  showStreaming: boolean;
-  showUSCA: boolean;
-  showIntl: boolean;
-} {
-  switch (region) {
-    case 'US':
-    case 'CA':
-      return {
-        showStreaming: true,  // Hulu available in US
-        showUSCA: true,
-        showIntl: false,
-      };
-    
-    case 'UK':
-    case 'EU':
-      return {
-        // Some EU countries have region-specific streaming options (e.g. Filmin in ES).
-        showStreaming: true,
-        showUSCA: false,
-        showIntl: true,
-      };
-    
-    case 'OTHER':
-    default:
-      // Conservative fallback for unknown regions.
-      return {
-        showStreaming: true,
-        showUSCA: false,
-        showIntl: true,
-      };
-  }
-}
-
-/**
- * Filter US/CA platform list with country-specific availability rules.
- */
-export function filterUSCAPlatformsByCountry(
-  platforms: WatchPlatform[],
-  countryCode: string
-): WatchPlatform[] {
+// Watch and the server's Movie metadata must select from the same links.
+// A translated platform label must never change the country restriction.
+export function getWatchPlatforms(watch: Sitecopy["watch"], countryCode: string) {
   const code = countryCode.toUpperCase();
-
-  return platforms.filter((platform) => {
-    const name = platform.name.toLowerCase();
-
-    // Fandango At Home is US-only.
-    if (name.includes('fandango')) {
-      return code === 'US';
-    }
-
-    // Cosmo Go is Canada-only.
-    if (name.includes('cosmo')) {
-      return code === 'CA';
-    }
-
-    return true;
-  });
-}
-
-/**
- * Filter streaming platform list with country-specific availability rules.
- */
-export function filterStreamingPlatformsByCountry(
-  platforms: WatchPlatform[],
-  countryCode: string
-): WatchPlatform[] {
-  const code = countryCode.toUpperCase();
-
-  return platforms.filter((platform) => {
-    const name = platform.name.toLowerCase();
-
-    // Hulu is US-only.
-    if (name.includes('hulu')) {
-      return code === 'US';
-    }
-
-    // Paramount+ link provided is Canada-only.
-    if (name.includes('paramount+')) {
-      return code === 'CA';
-    }
-
-    // Filmin is Spain-only for this title.
-    if (name.includes('filmin')) {
-      return code === 'ES';
-    }
-
-    return true;
-  });
+  return {
+    streaming: watch.streamingPlatforms.filter(p => p.country === code),
+    usca: watch.usca.filter(p => p.countries.includes(code)),
+    intl: code === "US" || code === "CA" ? [] : watch.intl,
+  };
 }

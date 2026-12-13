@@ -351,6 +351,7 @@ const sitecopyEn = {
     streamingPlatforms: [
       {
         name: "Hulu",
+        country: "US",
         href: "https://www.hulu.com/movie/strange-harvest-e931d642-fe34-4b92-b6da-96f4c7573fac",
         icon: "/images/strange-harvest-watch-streaming-hulu-icon.webp",
         iconWidth: 210,
@@ -358,6 +359,7 @@ const sitecopyEn = {
       },
       {
         name: "Paramount+",
+        country: "CA",
         href: "https://www.paramountplus.com/ca/movies/video/_rwhlpI_KPDSpgSqI41q70Q6VVwGC2lG/",
         icon: "/images/strange-harvest-watch-paramount-plus-icon.webp",
         iconWidth: 485,
@@ -365,6 +367,7 @@ const sitecopyEn = {
       },
       {
         name: "Filmin",
+        country: "ES",
         href: "https://www.filmin.es/pelicula/los-asesinatos-de-mr-shiny",
         icon: "/images/strange-harvest-watch-streaming-filmin-icon.webp",
         iconWidth: 269,
@@ -374,6 +377,9 @@ const sitecopyEn = {
     usca: [
       {
         name: "Apple TV",
+        // This link points to the US storefront. No Canadian substitute is confirmed.
+        countries: ["US"],
+        rentalCountry: "US",
         href: "https://tv.apple.com/us/movie/strange-harvest/umc.cmc.4atgf8qjfghsw0w6ki9k7eqch",
         icon: "/images/strange-harvest-watch-apple-tv-icon.webp",
         iconWidth: 100,
@@ -381,6 +387,8 @@ const sitecopyEn = {
       },
       {
         name: "Amazon",
+        countries: ["US", "CA"],
+        rentalCountry: "US",
         href: "https://www.primevideo.com/detail/Strange-Harvest/0GOLHLOCIIRVMO44IB2E0LMNN2",
         icon: "/images/strange-harvest-watch-amazon-prime-video-icon.webp",
         iconWidth: 2048,
@@ -388,6 +396,7 @@ const sitecopyEn = {
       },
       {
         name: "Fandango",
+        countries: ["US"],
         href: "https://athome.fandango.com/content/browse/details/Strange-Harvest/4473508",
         icon: "/images/strange-harvest-watch-fandango-icon.webp",
         iconWidth: 512,
@@ -395,6 +404,7 @@ const sitecopyEn = {
       },
       {
         name: "YouTube",
+        countries: ["US", "CA"],
         href: "https://www.youtube.com/watch?v=XU5edpgV37o",
         icon: "/images/strange-harvest-watch-youtube-movies-icon.webp",
         iconWidth: 2048,
@@ -402,6 +412,7 @@ const sitecopyEn = {
       },
       {
         name: "Cosmo",
+        countries: ["CA"],
         href: "https://www.cosmogo.com/#!/search?phrase=strange%20harvest",
         icon: "/images/strange-harvest-watch-cosmo-streaming-icon.webp",
         iconWidth: 100,

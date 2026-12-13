@@ -4,10 +4,8 @@ import { useState, useEffect } from "react";
 import { useSitecopy } from "./LanguageProvider";
 import {
   detectRegion,
-  filterStreamingPlatformsByCountry,
-  filterUSCAPlatformsByCountry,
   geoFromCountry,
-  getPlatformsForRegion,
+  getWatchPlatforms,
   type GeoLocation,
 } from "../services/geolocation";
 
@@ -52,9 +50,7 @@ export default function Watch({ initialCountry = "XX" }: { initialCountry?: stri
     };
   }, [serverGeo.detected]);
 
-  const { showStreaming, showUSCA, showIntl } = getPlatformsForRegion(geo.region);
-  const streamingPlatforms = filterStreamingPlatformsByCountry(watch.streamingPlatforms, geo.country);
-  const uscaPlatforms = filterUSCAPlatformsByCountry(watch.usca, geo.country);
+  const { streaming, usca, intl } = getWatchPlatforms(watch, geo.country);
 
   return (
     <section className="watch" id="watch">
@@ -62,14 +58,14 @@ export default function Watch({ initialCountry = "XX" }: { initialCountry?: stri
         <h2>{watch.title}</h2>
       </div>
 
-      {showStreaming && streamingPlatforms.length > 0 && (
+      {streaming.length > 0 && (
         <>
           <div className="sectionHead" style={{ marginTop: 24 }}>
             <p className="subhead">{watch.streaming}</p>
           </div>
 
           <div className="watchGrid" style={{ gridTemplateColumns: '1fr', maxWidth: '210px' }}>
-            {streamingPlatforms.map((p) => (
+            {streaming.map((p) => (
               <a
                 key={p.name}
                 className="watchCard featured"
@@ -86,14 +82,14 @@ export default function Watch({ initialCountry = "XX" }: { initialCountry?: stri
         </>
       )}
 
-      {showUSCA && uscaPlatforms.length > 0 && (
+      {usca.length > 0 && (
         <>
           <div className="sectionHead" style={{ marginTop: 32 }}>
             <p className="subhead">{watch.rentOwnUSCA}</p>
           </div>
 
           <div className="watchGrid watchGridRent">
-            {uscaPlatforms.map((p) => (
+            {usca.map((p) => (
               <a
                 key={p.name}
                 className="watchCard"
@@ -109,14 +105,14 @@ export default function Watch({ initialCountry = "XX" }: { initialCountry?: stri
         </>
       )}
 
-      {showIntl && watch.intl.length > 0 && (
+      {intl.length > 0 && (
         <>
           <div className="sectionHead" style={{ marginTop: 32 }}>
             <p className="subhead">{watch.rentOwnIntl}</p>
           </div>
 
           <div className="watchGrid watchGridRent">
-            {watch.intl.map((p) => (
+            {intl.map((p) => (
               <a
                 key={p.name}
                 className="watchCard"
