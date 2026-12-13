@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCountryFromHeaders, getMovieOffers } from "@/services/geoServer";
 import { MAIN_CSS_HREF } from "../../generated/cssHref";
 import { preload } from "react-dom";
 import { Assistant } from "next/font/google";
@@ -123,7 +124,7 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
+const buildJsonLd = (country: string) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -159,31 +160,8 @@ const jsonLd = {
         "https://www.imdb.com/title/tt33400719/",
         "https://www.rottentomatoes.com/m/strange_harvest",
         "https://letterboxd.com/film/strange-harvest-2024/",
-        "https://www.hulu.com/movie/strange-harvest-e931d642-fe34-4b92-b6da-96f4c7573fac",
       ],
-      offers: [
-        {
-          "@type": "Offer",
-          availability: "https://schema.org/InStock",
-          category: "Subscription",
-          name: "Stream on Hulu",
-          url: "https://www.hulu.com/movie/strange-harvest-e931d642-fe34-4b92-b6da-96f4c7573fac",
-        },
-        {
-          "@type": "Offer",
-          availability: "https://schema.org/InStock",
-          category: "Rental",
-          name: "Rent on Apple TV",
-          url: "https://tv.apple.com/us/movie/strange-harvest/umc.cmc.4atgf8qjfghsw0w6ki9k7eqch",
-        },
-        {
-          "@type": "Offer",
-          availability: "https://schema.org/InStock",
-          category: "Rental",
-          name: "Rent on Amazon Prime Video",
-          url: "https://www.primevideo.com/detail/Strange-Harvest/0GOLHLOCIIRVMO44IB2E0LMNN2",
-        },
-      ],
+      offers: getMovieOffers("en", country),
     },
     {
       "@type": "ImageObject",
@@ -246,13 +224,14 @@ const jsonLd = {
       ],
     },
   ],
-};
+});
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Hero toggles this class in an effect, which meant a blue-variant visitor saw the
   // red theme at first paint and a flash to blue after hydration. Same source of
   // truth as PosterPreload, so the preloaded poster and the theme always agree.
   const { variant } = await resolvePosterVariant();
+  const jsonLd = buildJsonLd(await getCountryFromHeaders());
   // Start the main.css fetch at parse time; <DeferredCSS /> then applies it from
   // cache instead of waiting for the JS bundle to download and hydrate first.
   // (A literal <link rel="preload"> in <head> was emitted twice by React's hoisting.)
@@ -280,7 +259,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* JSON-LD Structured Data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </head>
       <body className={variant === "blue" ? "festival-theme" : undefined}>

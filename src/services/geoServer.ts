@@ -1,4 +1,6 @@
 import { headers } from "next/headers";
+import { getSitecopy, type SiteLanguage } from "../components/sitecopy";
+import { getWatchPlatforms } from "./geolocation";
 
 /**
  * Read the visitor's country from edge headers during server rendering.
@@ -23,4 +25,27 @@ export async function getCountryFromHeaders(): Promise<string> {
     "XX";
 
   return country.toUpperCase();
+}
+
+// Keep the existing US rental offers. A general rent/own link or a fallback
+// for an unknown country is not evidence of a local rental.
+export function getMovieOffers(lang: SiteLanguage, country: string) {
+  const { streaming, usca } = getWatchPlatforms(getSitecopy(lang).watch, country);
+  const offers = [
+    ...streaming.map(p => ({
+      "@type": "Offer",
+      category: "Subscription",
+      name: p.name,
+      eligibleRegion: p.country,
+      url: p.href,
+    })),
+    ...usca.filter(p => p.rentalCountry === country).map(p => ({
+      "@type": "Offer",
+      category: "Rental",
+      name: p.name,
+      eligibleRegion: p.rentalCountry,
+      url: p.href,
+    })),
+  ];
+  return offers.length ? offers : undefined;
 }

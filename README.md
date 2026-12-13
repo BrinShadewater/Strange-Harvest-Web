@@ -14,6 +14,7 @@ Take two viewers reading the [Spanish edition](https://strangeharvestmovie.com/e
 
 - [The server](src/services/geoServer.ts) reads the country from the hosting platform when it can. That lets the page arrive with the right links already in place.
 - [The country filters](src/services/geolocation.ts) keep the Canadian Paramount+ link out of the US list and the US Hulu link out of the Canadian one.
+- [Movie metadata](src/services/geoServer.ts) uses the same [catalogue](src/components/sitecopy.ts) as Watch. The Apple TV link points to the US store. When the country is unknown, the page makes no local offer in its structured data.
 - [The Watch section](src/components/Watch.tsx) still works when the country is unknown. It shows international options and a note about availability while the browser tries to identify the region.
 
 For a screening write-up, the [press kit](https://strangeharvestmovie.com/press.html) and [trailer transcript](https://strangeharvestmovie.com/transcript.html) are available in their own right. You don’t have to start the trailer to find either one.
@@ -106,7 +107,7 @@ The site should feel like an official film destination, not a generic template. 
 
 ## ✅ Review Checklist
 
-- Match [CI](.github/workflows/ci.yml) before shipping. Run `npm run check:css`, `npm run check:deploy`, `npm run lint`, `npm run check:images` and `npm run build` in order.
+- Match [CI](.github/workflows/ci.yml) before shipping. Run `npm run check:css`, `npm run check:deploy`, `npm run lint`, `npm run check:images`, `npm run build` and `npm run check:watch` in order. The last check reads the built English and Spanish HTML for the US, Canada, Spain and a request without a country header.
 - Changed pages have been viewed locally, in both languages if the copy changed.
 - Watch, merch, press, and regional-availability changes include a source or reason.
 - Metadata changes include title, description, OG/Twitter, sitemap, and canonical implications where relevant.
